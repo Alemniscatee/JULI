@@ -46,12 +46,12 @@
         for (let i = 0; i < 3; i++) {
             spawnHeart(event.clientX + rand(-10, 10), event.clientY + rand(-10, 10));
         }
-    });
+    }, { passive: true });
 
     function initPetals() {
         const layer = document.getElementById("petals");
         if (!layer) return;
-        const count = reduced ? 6 : 22;
+        const count = reduced ? 6 : (window.innerWidth < 720 ? 16 : 22);
         const fragment = document.createDocumentFragment();
         for (let i = 0; i < count; i++) {
             const petal = document.createElement("span");
@@ -71,7 +71,7 @@
     function initStars() {
         const layer = document.getElementById("stars");
         if (!layer) return;
-        const count = reduced ? 30 : 80;
+        const count = reduced ? 30 : (window.innerWidth < 720 ? 44 : 80);
         const fragment = document.createDocumentFragment();
         for (let i = 0; i < count; i++) {
             const star = document.createElement("span");
@@ -88,8 +88,12 @@
 
     /* ---------- Fundido del fondo a noche al bajar ---------- */
     function initNightScroll() {
-        const root = document.documentElement;
+        const sky = document.querySelector(".night-sky");
+        const heartsLayer = document.querySelector(".bg-hearts");
         let ticking = false;
+        let last = -1;
+        let skyPaused = null;
+        let heartsPaused = null;
 
         const update = () => {
             ticking = false;
@@ -98,16 +102,48 @@
             const start = vh * 0.4;
             const end = Math.min(maxScroll, start + vh * 1.35);
             const progress = clamp((window.scrollY - start) / Math.max(1, end - start), 0, 1);
-            root.style.setProperty("--night", progress.toFixed(3));
+            const value = Math.round(progress * 1000) / 1000;
+            if (value === last) return;
+            last = value;
+
+            if (sky) {
+                sky.style.opacity = String(value);
+                const pauseSky = value === 0;
+                if (pauseSky !== skyPaused) {
+                    skyPaused = pauseSky;
+                    sky.classList.toggle("is-paused", pauseSky);
+                }
+            }
+            if (heartsLayer) {
+                const pauseHearts = value >= 0.98;
+                if (pauseHearts !== heartsPaused) {
+                    heartsPaused = pauseHearts;
+                    heartsLayer.classList.toggle("is-paused", pauseHearts);
+                }
+            }
         };
 
-        window.addEventListener("scroll", () => {
+        const onScroll = () => {
             if (ticking) return;
             ticking = true;
             window.requestAnimationFrame(update);
-        }, { passive: true });
-        window.addEventListener("resize", update);
+        };
+
+        window.addEventListener("scroll", onScroll, { passive: true });
+        window.addEventListener("resize", onScroll, { passive: true });
         update();
+    }
+
+    /* ---------- Pausa animaciones fuera de pantalla ---------- */
+    function initPauseOffscreen() {
+        if (!("IntersectionObserver" in window)) return;
+        const targets = document.querySelectorAll(".cover, .section, .footer");
+        const observer = new IntersectionObserver((entries) => {
+            entries.forEach((entry) => {
+                entry.target.classList.toggle("is-paused", !entry.isIntersecting);
+            });
+        }, { rootMargin: "140px 0px" });
+        targets.forEach((target) => observer.observe(target));
     }
 
     /* ---------- 2027: fuegos artificiales y felicidad ---------- */
@@ -126,21 +162,27 @@
         let lastTime = 0;
         let nextLaunchAt = 0;
         let heartTimer = null;
+        let sized = false;
         const rockets = [];
         const particles = [];
 
         function resize() {
             const rect = stage.getBoundingClientRect();
-            dpr = Math.min(window.devicePixelRatio || 1, 2);
-            w = Math.max(1, rect.width);
-            h = Math.max(1, rect.height);
+            const nextW = Math.max(1, rect.width);
+            const nextH = Math.max(1, rect.height);
+            const nextDpr = Math.min(window.devicePixelRatio || 1, nextW < 720 ? 1.5 : 2);
+            if (sized && nextW === w && nextH === h && nextDpr === dpr) return;
+            sized = true;
+            dpr = nextDpr;
+            w = nextW;
+            h = nextH;
             canvas.width = Math.round(w * dpr);
             canvas.height = Math.round(h * dpr);
             ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
         }
 
         function explode(x, y, baseColor) {
-            const count = Math.round(rand(44, 68));
+            const count = w < 720 ? Math.round(rand(30, 46)) : Math.round(rand(44, 68));
             const second = Math.random() < 0.5 ? pick(FIREWORK_COLORS) : null;
             for (let i = 0; i < count; i++) {
                 const angle = (Math.PI * 2 * i) / count + rand(-0.08, 0.08);
@@ -180,7 +222,7 @@
 
             if (now >= nextLaunchAt) {
                 spawnRocket();
-                nextLaunchAt = now + rand(650, 1150);
+                nextLaunchAt = now + (w < 720 ? rand(820, 1400) : rand(650, 1150));
             }
 
             // Borra suave para dejar estelas
@@ -252,6 +294,7 @@
         }
 
         function dropHearts(count = 1) {
+            if (document.hidden) return;
             const rect = stage.getBoundingClientRect();
             for (let i = 0; i < count; i++) {
                 spawnHeart(
@@ -312,7 +355,7 @@
                 rafId = window.requestAnimationFrame(frame);
             }
             dropHearts(3);
-        });
+        }, { passive: true });
 
         stage.addEventListener("keydown", (event) => {
             if (event.key !== "Enter" && event.key !== " ") return;
@@ -324,9 +367,8 @@
         });
 
         window.addEventListener("resize", () => {
-            if (!stage) return;
-            resize();
-        });
+            if (active) resize();
+        }, { passive: true });
 
         if ("IntersectionObserver" in window) {
             const observer = new IntersectionObserver((entries) => {
@@ -401,5 +443,6 @@
     initPetals();
     initStars();
     initNightScroll();
+    initPauseOffscreen();
     initYear();
 })();

@@ -21,9 +21,6 @@
     --line: rgba(255, 255, 255, .88);
     --shadow: 0 14px 32px rgba(90, 8, 20, .35);
     --shadow-hover: 0 24px 48px rgba(90, 8, 20, .42);
-
-    /* 0 = día rojo, 1 = noche estrellada (lo controla el scroll) */
-    --night: 0;
 }
 
 *,
@@ -34,6 +31,7 @@
 
 html {
     scroll-behavior: smooth;
+    background: var(--bg-4);
 }
 
 html,
@@ -46,10 +44,19 @@ body {
 body {
     color: var(--on-red);
     font-family: var(--Letter);
-    background: radial-gradient(120% 95% at 50% 35%, var(--bg-1) 0%, var(--bg-2) 35%, var(--bg-3) 65%, var(--bg-4) 100%);
-    background-attachment: fixed;
+    background: transparent;
     overflow-x: hidden;
     -webkit-tap-highlight-color: transparent;
+}
+
+/* Fondo rojo fijo en su propia capa (más rápido que background-attachment: fixed) */
+body::before {
+    content: "";
+    position: fixed;
+    inset: 0;
+    z-index: -1;
+    pointer-events: none;
+    background: radial-gradient(120% 95% at 50% 35%, var(--bg-1) 0%, var(--bg-2) 35%, var(--bg-3) 65%, var(--bg-4) 100%);
 }
 
 header,
@@ -109,12 +116,11 @@ footer {
     inset: 0;
     z-index: 0;
     pointer-events: none;
-    opacity: var(--night, 0);
+    opacity: 0;
     background:
         radial-gradient(90% 60% at 80% 10%, rgba(122, 92, 205, .38) 0%, rgba(122, 92, 205, 0) 62%),
         radial-gradient(85% 55% at 12% 82%, rgba(64, 132, 190, .24) 0%, rgba(64, 132, 190, 0) 62%),
         linear-gradient(180deg, #2c163d 0%, #181033 36%, #0d0b26 70%, #070616 100%);
-    transition: opacity .25s linear;
 }
 
 /* Luna creciente */
@@ -182,7 +188,7 @@ footer {
     border-radius: 70% 30% 65% 35% / 60% 60% 40% 40%;
     background: linear-gradient(140deg, #ffffff 0%, var(--c, #ffb3cc) 100%);
     opacity: 0;
-    filter: drop-shadow(0 2px 3px rgba(80, 10, 20, .18));
+    box-shadow: 0 2px 3px rgba(80, 10, 20, .18);
     animation: fall var(--dur, 14s) linear var(--delay, 0s) infinite;
 }
 
@@ -295,17 +301,18 @@ footer {
     background: var(--glass-strong);
     border: 1px solid var(--line);
     box-shadow: 0 8px 20px rgba(90, 8, 20, .25);
-    backdrop-filter: blur(8px);
     transition:
         transform .35s cubic-bezier(.34, 1.56, .64, 1),
         box-shadow .35s ease,
         background .35s ease;
 }
 
-.pill:hover {
-    transform: translateY(-4px) scale(1.04);
-    background: #ffffff;
-    box-shadow: 0 12px 24px rgba(90, 8, 20, .3);
+@media (hover: hover) {
+    .pill:hover {
+        transform: translateY(-4px) scale(1.04);
+        background: #ffffff;
+        box-shadow: 0 12px 24px rgba(90, 8, 20, .3);
+    }
 }
 
 .cover-line {
@@ -328,9 +335,11 @@ footer {
     transition: border-color .3s ease, transform .3s ease;
 }
 
-.scroll-cue:hover {
-    border-color: #ffffff;
-    transform: translateY(2px);
+@media (hover: hover) {
+    .scroll-cue:hover {
+        border-color: #ffffff;
+        transform: translateY(2px);
+    }
 }
 
 .scroll-cue span {
@@ -374,17 +383,18 @@ footer {
     border-radius: 24px;
     padding: 22px 20px;
     box-shadow: var(--shadow);
-    backdrop-filter: blur(10px);
     transition:
         transform .5s cubic-bezier(.22, 1, .36, 1),
         box-shadow .5s ease,
         background .5s ease;
 }
 
-.card:hover {
-    transform: translateY(-6px);
-    box-shadow: var(--shadow-hover);
-    background: var(--glass-strong);
+@media (hover: hover) {
+    .card:hover {
+        transform: translateY(-6px);
+        box-shadow: var(--shadow-hover);
+        background: var(--glass-strong);
+    }
 }
 
 .card-heart {
@@ -537,8 +547,10 @@ footer {
     transition: transform .3s cubic-bezier(.34, 1.56, .64, 1), filter .3s ease;
 }
 
-.heart-button:hover {
-    transform: scale(1.08);
+@media (hover: hover) {
+    .heart-button:hover {
+        transform: scale(1.08);
+    }
 }
 
 .heart-button:active {
@@ -660,8 +672,22 @@ footer {
     }
 }
 
+/* ===== Pausa de animaciones fuera de pantalla ===== */
+.is-paused,
+.is-paused * {
+    animation-play-state: paused;
+}
+
 /* ===== Tabletas y escritorio ===== */
 @media (min-width: 720px) {
+    .pill {
+        backdrop-filter: blur(8px);
+    }
+
+    .card {
+        backdrop-filter: blur(10px);
+    }
+
     .cover {
         gap: 18px;
         padding: 48px 20px 72px;
