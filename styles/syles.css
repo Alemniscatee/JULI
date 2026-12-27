@@ -415,9 +415,7 @@ footer {
 }
 
 .cards {
-    display: grid;
-    grid-template-columns: 1fr;
-    gap: 16px;
+    display: flex;
 }
 
 .card--mini .text-slot {
@@ -721,7 +719,11 @@ footer {
 
     .card {
         border-radius: 30px;
-        padding: clamp(30px, 4vw, 48px);
+        padding: clamp(20px, 3vw, 35px);
+        align-items: center;
+        justify-content: center;
+        justify-items: center;
+        text-align: center;
     }
 
     .card-heart {
@@ -734,7 +736,7 @@ footer {
     }
 
     .cards {
-        grid-template-columns: repeat(3, 1fr);
+        display: flex;
         gap: 22px;
     }
 
