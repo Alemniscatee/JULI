@@ -430,7 +430,7 @@ footer {
     width: 100%;
     max-width: none;
     margin: 0;
-    padding: 0;
+    padding: 0; 
 }
 
 .newyear-stage {
@@ -571,7 +571,7 @@ footer {
 }
 
 .heart-button.is-active .heart-button-icon {
-    fill: #ffd3df;
+    fill: #f2abab;
 }
 
 .heart-button.is-active {
@@ -582,7 +582,6 @@ footer {
     width: 100%;
     max-height: 0;
     opacity: 0;
-    padding: 0 20px;
     border-width: 0;
     overflow: hidden;
     pointer-events: none;
@@ -591,14 +590,12 @@ footer {
         max-height .9s cubic-bezier(.22, 1, .36, 1),
         opacity .7s ease,
         transform .7s cubic-bezier(.22, 1, .36, 1),
-        padding .7s ease,
         border-width .7s ease;
 }
 
 .card--hidden.is-open {
     max-height: 900px;
     opacity: 1;
-    padding: 22px 20px;
     border-width: 1px;
     pointer-events: auto;
     transform: translateY(0) scale(1);
@@ -804,4 +801,15 @@ footer {
     .newyear-stage.is-lit .digit {
         animation-delay: 0s !important;
     }
+}
+
+.song{
+        border-radius: 50%;
+        height: 232px;
+        transition: all 500ms ease;
+}
+
+.song:hover {
+        box-shadow: 0px 0px 25px 10px #ff8383;
+
 }
